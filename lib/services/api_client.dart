@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:myportofolio_mobile/config.dart';
+import 'package:myportofolio_mobile/models/experience.dart';
 import 'package:myportofolio_mobile/models/project.dart';
 
 /// Exception thrown when an API request returns a non-2xx status code.
@@ -15,6 +16,19 @@ class ApiException implements Exception {
   String toString() => 'ApiException($statusCode): $message';
 }
 
+/// Hasil respons endpoint dedicated star toggle (`/api/v1/experiences/<id>/star/`).
+class StarToggleResult {
+  const StarToggleResult({
+    required this.id,
+    required this.isStarred,
+    required this.starsCount,
+  });
+
+  final String id;
+  final bool isStarred;
+  final int starsCount;
+}
+
 /// HTTP client for the MyPortfolio Django REST Framework backend.
 class ApiClient {
   ApiClient({http.Client? client, this.baseUrl = apiBaseUrl})
@@ -23,7 +37,15 @@ class ApiClient {
   final http.Client _client;
   final String baseUrl;
 
-  Uri _uri(String path) => Uri.parse('$baseUrl$path');
+  Uri _uri(String path, [Map<String, String>? queryParameters]) {
+    final uri = Uri.parse('$baseUrl$path');
+    if (queryParameters == null || queryParameters.isEmpty) {
+      return uri;
+    }
+    return uri.replace(queryParameters: queryParameters);
+  }
+
+  // === Projects Endpoints (Tutorial 10) ===
 
   Future<List<Project>> getProjects() async {
     final response = await _client.get(
@@ -56,6 +78,105 @@ class ApiClient {
     final decoded = jsonDecode(response.body) as Map<String, dynamic>;
     return Project.fromJson(decoded);
   }
+
+  // === Experiences Endpoints (Assignment 9) ===
+
+  Future<List<Experience>> getExperiences({
+    String? token,
+    String? titleQuery,
+    String? category,
+  }) async {
+    final queryParams = <String, String>{};
+    if (titleQuery != null && titleQuery.trim().isNotEmpty) {
+      queryParams['title'] = titleQuery.trim();
+    }
+    if (category != null && category.trim().isNotEmpty) {
+      queryParams['category'] = category.trim();
+    }
+
+    final headers = <String, String>{'Accept': 'application/json'};
+    if (token != null && token.isNotEmpty) {
+      headers['Authorization'] = 'Token $token';
+    }
+
+    final response = await _client.get(
+      _uri('/api/v1/experiences/', queryParams),
+      headers: headers,
+    );
+    _ensureSuccess(response);
+
+    final decoded = jsonDecode(response.body) as List<dynamic>;
+    return decoded
+        .map((item) => Experience.fromJson(item as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<Experience> createExperience(
+    Experience experience, {
+    required String token,
+  }) async {
+    final response = await _client.post(
+      _uri('/api/v1/experiences/'),
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json; charset=UTF-8',
+        'Authorization': 'Token $token',
+      },
+      body: jsonEncode(experience.toJson()),
+    );
+    _ensureSuccess(response);
+
+    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+    return Experience.fromJson(decoded);
+  }
+
+  Future<Experience> updateExperience(
+    String id,
+    Map<String, dynamic> fields, {
+    required String token,
+  }) async {
+    final response = await _client.patch(
+      _uri('/api/v1/experiences/$id/'),
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json; charset=UTF-8',
+        'Authorization': 'Token $token',
+      },
+      body: jsonEncode(fields),
+    );
+    _ensureSuccess(response);
+
+    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+    return Experience.fromJson(decoded);
+  }
+
+  Future<void> deleteExperience(String id, {required String token}) async {
+    final response = await _client.delete(
+      _uri('/api/v1/experiences/$id/'),
+      headers: {'Accept': 'application/json', 'Authorization': 'Token $token'},
+    );
+    _ensureSuccess(response);
+  }
+
+  Future<StarToggleResult> toggleExperienceStar(
+    String id, {
+    required String token,
+  }) async {
+    final response = await _client.post(
+      _uri('/api/v1/experiences/$id/star/'),
+      headers: {'Accept': 'application/json', 'Authorization': 'Token $token'},
+    );
+    _ensureSuccess(response);
+
+    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+    return StarToggleResult(
+      id: decoded['id'] as String,
+      isStarred: decoded['is_starred'] as bool,
+      starsCount: decoded['stars_count'] as int,
+    );
+  }
+
+  // === Auth Endpoints ===
 
   Future<String> obtainToken(String username, String password) async {
     final response = await _client.post(
