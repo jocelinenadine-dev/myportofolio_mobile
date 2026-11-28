@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/screens/experience_form.dart';
+import 'package:myportofolio_mobile/screens/experience_list_screen.dart';
 import 'package:myportofolio_mobile/screens/login_screen.dart';
 import 'package:myportofolio_mobile/screens/menu.dart';
 import 'package:myportofolio_mobile/screens/project_form.dart';
@@ -9,7 +10,7 @@ import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 import 'package:provider/provider.dart';
 
 /// Komponen drawer navigasi samping aplikasi MyPortfolio Mobile.
-/// Digunakan secara konsisten pada halaman utama dan seluruh halaman formulir,
+/// Digunakan secara konsisten pada halaman utama, daftar, dan formulir,
 /// serta menampilkan opsi Login/Logout secara reaktif mengikuti [AuthState].
 class LeftDrawer extends StatelessWidget {
   const LeftDrawer({super.key});
@@ -26,6 +27,7 @@ class LeftDrawer extends StatelessWidget {
         padding: EdgeInsets.zero,
         children: [
           DrawerHeader(
+            padding: const EdgeInsets.fromLTRB(16.0, 12.0, 16.0, 12.0),
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [primaryColor, const Color(0xFF2B473B)],
@@ -40,7 +42,7 @@ class LeftDrawer extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10.0,
-                    vertical: 4.0,
+                    vertical: 3.0,
                   ),
                   decoration: BoxDecoration(
                     color: accentColor.withValues(alpha: 0.25),
@@ -56,11 +58,13 @@ class LeftDrawer extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 10.0),
+                const SizedBox(height: 6.0),
                 const Text(
                   'My Portfolio',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 26.0,
+                    fontSize: 20.0,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
                   ),
@@ -68,8 +72,10 @@ class LeftDrawer extends StatelessWidget {
                 const SizedBox(height: 4.0),
                 Text(
                   'Explore personal projects and experiences!',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 13.0,
+                    fontSize: 12.0,
                     color: Colors.white.withValues(alpha: 0.88),
                   ),
                 ),
@@ -143,13 +149,34 @@ class LeftDrawer extends StatelessWidget {
             },
           ),
           ListTile(
-            leading: const Icon(Icons.work_outline, color: Color(0xFF0F766E)),
+            leading: const Icon(Icons.work_outline, color: Color(0xFFB45309)),
+            title: const Text(
+              'Experiences',
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
+            subtitle: const Text('Daftar pengalaman dari backend API'),
+            onTap: () {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const ExperienceListScreen(),
+                ),
+              );
+            },
+          ),
+          ListTile(
+            leading: const Icon(
+              Icons.work_history_outlined,
+              color: Color(0xFF0F766E),
+            ),
             title: const Text(
               'Add Experience',
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
             subtitle: const Text('Formulir tambah pengalaman baru'),
-            onTap: () {
+            onTap: () async {
+              final loggedIn = await ensureLoggedIn(context);
+              if (!loggedIn || !context.mounted) return;
               Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(

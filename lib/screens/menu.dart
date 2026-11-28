@@ -34,6 +34,11 @@ class MyHomePage extends StatelessWidget {
       const Color(0xFF2E7D5B),
     ),
     ItemHomepage(
+      "Lihat Pengalaman",
+      Icons.work_outline,
+      const Color(0xFFB45309),
+    ),
+    ItemHomepage(
       "Tambah Pengalaman",
       Icons.work_history_outlined,
       const Color(0xFF0F766E),
@@ -162,7 +167,6 @@ class MyHomePage extends StatelessWidget {
 
                   const SizedBox(height: 24.0),
 
-                  // Label Bagian Identitas
                   const Text(
                     'Identitas Pemilik',
                     style: TextStyle(
@@ -173,7 +177,6 @@ class MyHomePage extends StatelessWidget {
                   ),
                   const SizedBox(height: 12.0),
 
-                  // Baris horizontal 3 InfoCard responsif dengan tinggi seragam
                   IntrinsicHeight(
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -207,7 +210,6 @@ class MyHomePage extends StatelessWidget {
 
                   const SizedBox(height: 28.0),
 
-                  // Label Bagian Menu Aksi
                   const Text(
                     'Menu Aksi Portofolio',
                     style: TextStyle(
@@ -218,7 +220,6 @@ class MyHomePage extends StatelessWidget {
                   ),
                   const SizedBox(height: 12.0),
 
-                  // GridView responsif: 4 kolom di layar lebar, 2 kolom di layar ponsel
                   LayoutBuilder(
                     builder: (context, constraints) {
                       final bool isWide = constraints.maxWidth >= 580;
@@ -226,8 +227,8 @@ class MyHomePage extends StatelessWidget {
                         primary: false,
                         crossAxisSpacing: 14,
                         mainAxisSpacing: 14,
-                        crossAxisCount: isWide ? 4 : 2,
-                        childAspectRatio: isWide ? 1.05 : 1.35,
+                        crossAxisCount: isWide ? 3 : 2,
+                        childAspectRatio: isWide ? 1.35 : 1.3,
                         shrinkWrap: true,
                         children: items.map((ItemHomepage item) {
                           return ItemCard(item);
