@@ -484,10 +484,10 @@ Kedua aturan desain ini berkaitan langsung dengan stabilitas siklus hidup *widge
 **Jawaban:**  
 *Pipeline* CI/CD pada `.github/workflows/main.yaml` membagi proses integrasi dan distribusi ke dalam dua *job* yang saling bergantung agar setiap perubahan kode yang masuk ke *branch* `main` (maupun *pull request*) terjamin kualitas dan kesiapan rilisnya:
 
-- **Peran `job` `build` (menggunakan `VeryGoodOpenSource/very_good_workflows/.github/workflows/flutter_package.yml@v1`):**  
+- **Peran `job` `build` (menggunakan `VeryGoodOpenSource/very_good_workflows/.github/workflows/flutter_package.yml@v2`):**  
   Berperan sebagai gerbang kendali mutu (*Continuous Integration / Quality Gate*) otomatis. Di balik layar, *reusable workflow* `very_good_workflows` menjalankan rangkaian langkah berikut secara berurutan pada *runner* GitHub Actions:
   1. Melakukan *checkout* repositori dan memasang Flutter SDK (kanal `stable`) beserta dependensi melalui `flutter pub get`.
-  2. Menjalankan *code generation* (`dart run build_runner build --delete-conflicting-outputs`) apabila opsi `generate_code: true` diaktifkan (atau memanfaatkan berkas hasil generasi sebelum analisis).
+  2. Menjalankan *code generation* melalui input `setup: dart run build_runner build --delete-conflicting-outputs` yang saya isi pada `main.yaml`, sehingga `project.g.dart` dan `experience.g.dart` sudah tersedia sebelum tahap analisis dan pengujian.
   3. Memeriksa konsistensi gaya penulisan kode secara ketat menggunakan **`dart format --output=none --set-exit-if-changed .`**; *job* akan langsung gagal apabila ada satu berkas saja yang belum terformat rapi.
   4. Menjalankan analisis statis dengan **`flutter analyze`** untuk menangkap *compile error*, *warning*, penggunaan API usang (*deprecated APIs*), dan pelanggaran aturan *linter*.
   5. Menjalankan seluruh pengujian otomatis (**`flutter test`**) sekaligus mengukur cakupan kode (*test coverage*) sesuai ambang batas `min_coverage`.
